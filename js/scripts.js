@@ -1,0 +1,198 @@
+/**
+ * Eesha Sri Boutique – site scripts
+ * Requires: Bootstrap 5.3 (+ Popper), AOS
+ */
+(function () {
+    'use strict';
+
+    /* -----------------------------------------------
+       SETTINGS – replace with the boutique's real
+       WhatsApp number (country code, no + or spaces)
+    ----------------------------------------------- */
+    var WHATSAPP_NUMBER = '919876543210';
+
+    var SERVICES = [
+        'Customized Designs',
+        'Kids Wear',
+        'Party Wear',
+        'Women Traditional Wear',
+        'Sarees & Blouses Design',
+        'Computer Embroidery',
+        'Maggam Work',
+        'Computer Maggam Work',
+        'Saree Tassels',
+        'Lehenga Blouses with Ironing Pleats',
+        'Long Frocks',
+        'Designer Blouses',
+        'Alterations / Other'
+    ];
+
+    var desktopMQ = window.matchMedia('(min-width: 1200px)');   // matches navbar-expand-xl
+    var hoverMQ   = window.matchMedia('(min-width: 1200px) and (hover: hover) and (pointer: fine)');
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function waLink(text) {
+        return 'https://wa.me/' + WHATSAPP_NUMBER + (text ? '?text=' + encodeURIComponent(text) : '');
+    }
+
+    /* -----------------------------------------------
+       AOS – animate on scroll
+    ----------------------------------------------- */
+    if (window.AOS) {
+        AOS.init({
+            duration: 800,
+            easing: 'ease-out-cubic',
+            once: true,
+            offset: 60,
+            disable: reducedMotion
+        });
+    }
+
+    /* -----------------------------------------------
+       HEADER – shadow / shrink on scroll
+    ----------------------------------------------- */
+    var header = document.getElementById('siteHeader');
+    var backToTop = document.getElementById('backToTop');
+
+    function onScroll() {
+        var y = window.scrollY || window.pageYOffset;
+        if (header) header.classList.toggle('is-scrolled', y > 40);
+        if (backToTop) backToTop.classList.toggle('is-visible', y > 400);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    if (backToTop) {
+        backToTop.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        });
+    }
+
+    /* -----------------------------------------------
+       MENU – active link + off-canvas behaviour
+    ----------------------------------------------- */
+    // Each page marks its own menu item with class="active" in the HTML.
+    var offcanvasEl = document.getElementById('mobileMenuOffcanvas');
+    var servicesToggle = document.getElementById('servicesToggle');
+
+    // "Services" only opens the mega menu – it never navigates.
+    // With a mouse on desktop the menu opens on hover (CSS), so the click
+    // is ignored; on touch screens Bootstrap's tap-to-open still works.
+    if (servicesToggle) {
+        servicesToggle.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (hoverMQ.matches) {
+                e.stopPropagation();            // stop Bootstrap's dropdown toggle
+            }
+        });
+    }
+
+    if (offcanvasEl) {
+        // Close the off-canvas automatically if the screen grows to desktop size
+        desktopMQ.addEventListener
+            ? desktopMQ.addEventListener('change', closeOnDesktop)
+            : desktopMQ.addListener(closeOnDesktop);       // older Safari
+    }
+
+    function closeOnDesktop(e) {
+        if (e.matches && offcanvasEl.classList.contains('show')) {
+            bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl).hide();
+        }
+    }
+
+    /* -----------------------------------------------
+       ENQUIRY FORMS – fill service list, pre-select
+       service, validate and send via WhatsApp
+    ----------------------------------------------- */
+    document.querySelectorAll('.js-service-select').forEach(function (select) {
+        SERVICES.forEach(function (name) {
+            var opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            select.appendChild(opt);
+        });
+    });
+
+    var enquiryModal = document.getElementById('enquiryModal');
+    if (enquiryModal) {
+        enquiryModal.addEventListener('show.bs.modal', function (e) {
+            var service = e.relatedTarget && e.relatedTarget.getAttribute('data-service');
+            var select = enquiryModal.querySelector('.js-service-select');
+            if (select) select.value = service || '';
+
+            // Close the mobile menu if the modal was opened from it
+            if (offcanvasEl && offcanvasEl.classList.contains('show')) {
+                bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl).hide();
+            }
+        });
+
+        // Don't allow past dates
+        var dateInput = enquiryModal.querySelector('input[type="date"]');
+        if (dateInput) dateInput.min = new Date().toISOString().split('T')[0];
+    }
+
+    document.querySelectorAll('.js-whatsapp-form').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!form.checkValidity()) {
+                form.classList.add('was-validated');
+                var firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) firstInvalid.focus();
+                return;
+            }
+
+            var lines = ['Hello Eesha Sri Boutique, I would like to enquire:'];
+            new FormData(form).forEach(function (value, key) {
+                if (String(value).trim()) lines.push(key + ': ' + String(value).trim());
+            });
+
+            window.open(waLink(lines.join('\n')), '_blank', 'noopener');
+            form.reset();
+            form.classList.remove('was-validated');
+
+            var modal = form.closest('.modal');
+            if (modal) bootstrap.Modal.getOrCreateInstance(modal).hide();
+        });
+    });
+
+    // Plain WhatsApp links / buttons
+    document.querySelectorAll('.js-whatsapp-link').forEach(function (a) {
+        a.href = waLink('Hello Eesha Sri Boutique, I would like to know more about your services.');
+        a.target = '_blank';
+        a.rel = 'noopener';
+    });
+
+    /* -----------------------------------------------
+       GALLERY LIGHTBOX
+    ----------------------------------------------- */
+    var galleryModal = document.getElementById('galleryModal');
+    if (galleryModal) {
+        var gImg = document.getElementById('galleryModalImg');
+        var gCap = document.getElementById('galleryModalCaption');
+
+        galleryModal.addEventListener('show.bs.modal', function (e) {
+            var trigger = e.relatedTarget;
+            if (!trigger) return;
+            gImg.src = trigger.getAttribute('data-img');
+            gImg.alt = trigger.getAttribute('data-caption') || '';
+            gCap.textContent = trigger.getAttribute('data-caption') || '';
+        });
+        galleryModal.addEventListener('hidden.bs.modal', function () {
+            gImg.removeAttribute('src');
+        });
+    }
+
+    /* -----------------------------------------------
+       HERO CAROUSEL – no autoplay for reduced motion
+    ----------------------------------------------- */
+    var heroCarousel = document.getElementById('heroCarousel');
+    if (heroCarousel && reducedMotion && window.bootstrap) {
+        bootstrap.Carousel.getOrCreateInstance(heroCarousel, { ride: false, interval: false }).pause();
+    }
+
+    /* -----------------------------------------------
+       FOOTER YEAR
+    ----------------------------------------------- */
+    var year = document.getElementById('year');
+    if (year) year.textContent = new Date().getFullYear();
+}());
