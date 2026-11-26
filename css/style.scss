@@ -2036,3 +2036,121 @@ main { overflow-x: hidden; }
 
   &:hover { color: $primary; }
 }
+
+// =============================================
+// Page loader
+// =============================================
+.preloader {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3000;
+  @include flex-center;
+  background: $white;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+
+  &.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  &__inner {
+    position: relative;
+    @include flex-center;
+    width: 140px;
+    height: 140px;
+  }
+
+  // spinning gradient ring
+  &__ring {
+    @include cover;
+    border-radius: 50%;
+    border: 3px solid $primary-50;
+    border-top-color: $primary;
+    border-right-color: $secondary;
+    animation: preloaderSpin 1s linear infinite;
+  }
+
+  &__logo {
+    width: 96px;
+    height: auto;
+    animation: preloaderPulse 1.6s ease-in-out infinite;
+  }
+
+  @include reduced-motion {
+    &__ring { animation-duration: 3s; }
+    &__logo { animation: none; }
+  }
+}
+
+@keyframes preloaderSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes preloaderPulse {
+  0%, 100% { transform: scale(1);    opacity: 1; }
+  50%      { transform: scale(0.92); opacity: 0.75; }
+}
+
+// =============================================
+// Service pages
+// =============================================
+
+// Mega menu: the service page you are on
+.mega-item.is-current {
+  color: $primary;
+  background: $white;
+
+  @include mq(xl) { background: $primary-50; }
+
+  .mega-item__icon {
+    background: $primary;
+    color: $white;
+  }
+}
+
+// Offer cards without a link
+.service-card--compact p { margin-bottom: 0; }
+
+// "What to bring" box
+.bring-box {
+  margin-top: $space-lg;
+  padding: $space-lg;
+  background: $gradient-soft;
+  border: 1px solid $primary-100;
+  border-radius: $radius-lg;
+
+  h3 {
+    @include flex(flex-start, center);
+    gap: $space-sm;
+    font-size: $fs-h5;
+
+    i { color: $primary; font-size: 1.3rem; }
+  }
+
+  p {
+    font-size: $fs-sm;
+    color: $text-light;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    @include flex(flex-start, flex-start);
+    gap: $space-sm;
+    font-size: $fs-sm;
+    font-weight: $fw-medium;
+    color: $dark;
+
+    i { color: $primary; line-height: 1.5; }
+  }
+}

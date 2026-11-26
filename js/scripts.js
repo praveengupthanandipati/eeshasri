@@ -6,39 +6,27 @@
     'use strict';
 
     /* -----------------------------------------------
-       SETTINGS – replace with the boutique's real
-       WhatsApp number (country code, no + or spaces)
+       SETTINGS – the WhatsApp number comes from
+       data/site-data.php (printed on <body data-whatsapp>)
     ----------------------------------------------- */
-    var WHATSAPP_NUMBER = '919876543210';
+    var WHATSAPP_NUMBER = document.body.getAttribute('data-whatsapp') || '';
 
-    var SERVICES = [
-        'Customized Designs',
-        'Kids Wear',
-        'Party Wear',
-        'Women Traditional Wear',
-        'Sarees & Blouses Design',
-        'Computer Embroidery',
-        'Maggam Work',
-        'Computer Maggam Work',
-        'Saree Tassels',
-        'Lehenga Blouses with Ironing Pleats',
-        'Long Frocks',
-        'Designer Blouses',
-        'Alterations / Other'
-    ];
-
+    /* -----------------------------------------------
+       PAGE LOADER – hide once everything has loaded
+       (with a fallback so it never blocks the page)
+    ----------------------------------------------- */
     var desktopMQ = window.matchMedia('(min-width: 1200px)');   // matches navbar-expand-xl
     var hoverMQ   = window.matchMedia('(min-width: 1200px) and (hover: hover) and (pointer: fine)');
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function waLink(text) {
-        return 'https://wa.me/' + WHATSAPP_NUMBER + (text ? '?text=' + encodeURIComponent(text) : '');
-    }
+    var preloader = document.getElementById('preloader');
+    var animationsStarted = false;
 
-    /* -----------------------------------------------
-       AOS – animate on scroll
-    ----------------------------------------------- */
-    if (window.AOS) {
+    /* AOS – animate on scroll. Started when the loader fades out,
+       so the first animations are not hidden behind it. */
+    function startAnimations() {
+        if (animationsStarted || !window.AOS) return;
+        animationsStarted = true;
         AOS.init({
             duration: 800,
             easing: 'ease-out-cubic',
@@ -46,6 +34,27 @@
             offset: 60,
             disable: reducedMotion
         });
+    }
+
+    function hidePreloader() {
+        if (preloader && !preloader.classList.contains('is-hidden')) {
+            preloader.classList.add('is-hidden');
+            setTimeout(function () {
+                if (preloader && preloader.parentNode) preloader.parentNode.removeChild(preloader);
+            }, 600);
+        }
+        startAnimations();
+    }
+
+    if (document.readyState === 'complete') {
+        hidePreloader();
+    } else {
+        window.addEventListener('load', hidePreloader);
+        setTimeout(hidePreloader, 6000);     // slow network fallback
+    }
+
+    function waLink(text) {
+        return 'https://wa.me/' + WHATSAPP_NUMBER + (text ? '?text=' + encodeURIComponent(text) : '');
     }
 
     /* -----------------------------------------------
@@ -101,18 +110,9 @@
     }
 
     /* -----------------------------------------------
-       ENQUIRY FORMS – fill service list, pre-select
-       service, validate and send via WhatsApp
+       ENQUIRY FORMS – pre-select service, validate
+       and send via WhatsApp (options come from PHP)
     ----------------------------------------------- */
-    document.querySelectorAll('.js-service-select').forEach(function (select) {
-        SERVICES.forEach(function (name) {
-            var opt = document.createElement('option');
-            opt.value = name;
-            opt.textContent = name;
-            select.appendChild(opt);
-        });
-    });
-
     var enquiryModal = document.getElementById('enquiryModal');
     if (enquiryModal) {
         enquiryModal.addEventListener('show.bs.modal', function (e) {

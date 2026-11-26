@@ -2371,4 +2371,136 @@ main {
   color: #ba0470;
 }
 
+.preloader {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #ffffff;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+.preloader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.preloader__inner {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 140px;
+  height: 140px;
+}
+.preloader__ring {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 50%;
+  border: 3px solid #fcf2f8;
+  border-top-color: #ba0470;
+  border-right-color: #c9a14a;
+  animation: preloaderSpin 1s linear infinite;
+}
+.preloader__logo {
+  width: 96px;
+  height: auto;
+  animation: preloaderPulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .preloader__ring {
+    animation-duration: 3s;
+  }
+  .preloader__logo {
+    animation: none;
+  }
+}
+
+@keyframes preloaderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes preloaderPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+}
+.mega-item.is-current {
+  color: #ba0470;
+  background: #ffffff;
+}
+@media (min-width: 1200px) {
+  .mega-item.is-current {
+    background: #fcf2f8;
+  }
+}
+.mega-item.is-current .mega-item__icon {
+  background: #ba0470;
+  color: #ffffff;
+}
+
+.service-card--compact p {
+  margin-bottom: 0;
+}
+
+.bring-box {
+  margin-top: 2rem;
+  padding: 2rem;
+  background: linear-gradient(135deg, #fcf2f8 0%, #fff8f0 100%);
+  border: 1px solid #f8e6f1;
+  border-radius: 16px;
+}
+.bring-box h3 {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.125rem;
+}
+.bring-box h3 i {
+  color: #ba0470;
+  font-size: 1.3rem;
+}
+.bring-box p {
+  font-size: 0.875rem;
+  color: #777777;
+}
+.bring-box ul {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bring-box li {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #1f1a17;
+}
+.bring-box li i {
+  color: #ba0470;
+  line-height: 1.5;
+}
+
 /*# sourceMappingURL=style.css.map */
